@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>學習歷程檢核表</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 版面：單欄、手機優先；上方黏著兩層進度條；每題一列，右側三格判定；最後產生圖像化報告。列印時變成紙本勾選表。 */
+:root{
+  --bg:#ffffff;
+  --surface:#f2f7f6;
+  --line:#d5e3e0;
+  --fg:#1d2a2a;
+  --muted:#5b6a68;
+  --accent:#1f6b63;
+  --accent-soft:#e1efec;
+  --yes:#2e7d4f; --yes-soft:#e3f3e8;
+  --part:#b26a00; --part-soft:#fbefd9;
+  --no:#b3413a;  --no-soft:#f8e3e1;
+  --shade:rgba(10,20,18,.55);
+  --font:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111817;--surface:#18221f;--line:#2b3a37;--fg:#e4eeec;--muted:#9fb1ad;--accent:#6cc4b6;--accent-soft:#1c3330;
+  --yes:#79d39b;--yes-soft:#1a3324;--part:#f0b55a;--part-soft:#3a2c14;--no:#f08a82;--no-soft:#3a1e1c;--shade:rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111817;--surface:#18221f;--line:#2b3a37;--fg:#e4eeec;--muted:#9fb1ad;--accent:#6cc4b6;--accent-soft:#1c3330;
+  --yes:#79d39b;--yes-soft:#1a3324;--part:#f0b55a;--part-soft:#3a2c14;--no:#f08a82;--no-soft:#3a1e1c;--shade:rgba(0,0,0,.7);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+h1{font-size:1.6rem;font-weight:900;letter-spacing:.02em}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 設定區 */
+.setup{display:grid;gap:14px;margin-top:18px}
+.field b{display:block;font-size:.85rem;color:var(--muted);font-weight:500;margin-bottom:6px;letter-spacing:.04em}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cards2 button,.who button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.cards2 button small,.who button small{color:var(--muted);font-size:.8rem;line-height:1.45}
+.cards2 button[aria-pressed="true"],.who button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.cards2 button[aria-pressed="true"] b{color:var(--accent)}
+input[type=text],textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
+textarea{min-height:76px;resize:vertical}
+.hint{font-size:.82rem;color:var(--muted);margin:6px 0 0}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.who .lv{font-size:.75rem;color:var(--accent);font-weight:700;letter-spacing:.06em}
+@media (max-width:520px){.who{grid-template-columns:1fr}}
+@media (max-width:400px){.cards2{grid-template-columns:1fr}}
+
+/* 進度條 */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:20px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:10px max(16px,env(safe-area-inset-left,0px))}
+.bar ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bar a{display:block;text-decoration:none;color:var(--fg);font-size:.82rem}
+.bar .t{display:flex;justify-content:space-between;gap:4px;font-weight:700}
+.bar .n{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500}
+.track{height:6px;border-radius:3px;background:var(--surface);margin-top:4px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.track .y{background:var(--yes)} .track .p{background:var(--part)}
+
+/* 層 */
+.layer{margin-top:30px;scroll-margin-top:80px}
+.layer-head{display:flex;gap:12px;align-items:flex-start}
+.badge{flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:.8rem;line-height:1.1;text-align:center}
+.layer.focus .badge{box-shadow:0 0 0 4px var(--accent-soft)}
+.layer-head h2{font-size:1.2rem;font-weight:900}
+.layer-head p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.focus-tag{display:inline-block;font-size:.72rem;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;font-weight:700}
+.group{margin:16px 0 6px;font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:.06em}
+
+.items{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start;background:var(--bg)}
+.item[data-v="y"]{border-color:var(--yes);background:var(--yes-soft)}
+.item[data-v="p"]{border-color:var(--part);background:var(--part-soft)}
+.item[data-v="n"]{border-color:var(--no);background:var(--no-soft)}
+.item .q{font-weight:500}
+.item .q .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;margin-right:6px}
+.pick{display:flex;gap:4px}
+.pick button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;font-size:.85rem;min-width:44px}
+.pick button[data-k="y"][aria-pressed="true"]{background:var(--yes);border-color:var(--yes);color:var(--bg);font-weight:700}
+.pick button[data-k="p"][aria-pressed="true"]{background:var(--part);border-color:var(--part);color:var(--bg);font-weight:700}
+.pick button[data-k="n"][aria-pressed="true"]{background:var(--no);border-color:var(--no);color:var(--bg);font-weight:700}
+details.tip{grid-column:1/-1;font-size:.88rem}
+details.tip summary{cursor:pointer;color:var(--accent);font-size:.82rem;width:fit-content}
+.exs{margin-top:6px;display:grid;gap:6px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:7px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.tag{font-size:.75rem;font-weight:700;border-radius:4px;padding:1px 6px;height:fit-content;white-space:nowrap;border:1px solid}
+.tag.ok{background:var(--yes-soft);color:var(--yes)}
+.tag.bad{background:var(--no-soft);color:var(--no)}
+.tag.mid{background:var(--surface);color:var(--muted)}
+.ex .why{color:var(--muted);font-size:.82rem}
+.exs .note{color:var(--muted);font-size:.82rem;margin:0}
+@media (max-width:460px){.item{grid-template-columns:1fr}.pick{justify-content:flex-start}}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px;font-size:.85rem}
+.flow b{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+
+/* 空泛詞小偵探 */
+.vague{margin-top:10px;border:1.5px dashed var(--accent);border-radius:14px;padding:14px;display:grid;gap:10px}
+.vague h3{font-size:1rem}
+.vague > p{margin:0;font-size:.88rem;color:var(--muted)}
+.vg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vg-stats div{background:var(--surface);border-radius:10px;padding:8px 10px;min-width:0}
+.vg-stats b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.vg-stats small{color:var(--muted);font-size:.76rem}
+.steps{display:flex;flex-wrap:wrap;gap:6px;font-size:.82rem}
+.steps span{border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--muted)}
+.steps span.on{border-color:var(--yes);background:var(--yes-soft);color:var(--yes);font-weight:700}
+.sents{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sents li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:.9rem}
+.sents li.bad{border-color:var(--no);background:var(--no-soft)}
+.sents li.ok{border-color:var(--yes)}
+.sents mark{background:transparent;color:var(--no);font-weight:700;text-decoration:underline wavy;text-underline-offset:3px}
+.sents .adv{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.vg-tips{margin:0;padding-left:1.2em;font-size:.88rem}
+
+/* 反思拆解卡 */
+.vague h4{font-size:.92rem;margin:4px 0 0}
+.cls{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cls li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;font-size:.92rem}
+.cls li[data-c]{border-color:var(--accent);background:var(--accent-soft)}
+.cls li[data-c="略過"]{opacity:.6;background:var(--bg);border-color:var(--line)}
+.cls .flag{font-size:.78rem;color:var(--no)}
+.cbtn{display:flex;flex-wrap:wrap;gap:4px}
+.cbtn button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 10px;font-size:.8rem}
+.cbtn button.guess{border-style:dashed;border-color:var(--accent);color:var(--accent)}
+.cbtn button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.boxes{grid-template-columns:1fr}}
+.box{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start;min-width:0}
+.box[data-s="ok"]{border-color:var(--yes)}
+.box[data-s="weak"]{border-color:var(--part)}
+.box[data-s="empty"]{border-style:dashed}
+.box-h{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.box-h b{font-size:.98rem}
+.box ul{margin:0;padding-left:1.1em;font-size:.88rem}
+.box .starter{font-size:.85rem;color:var(--muted);margin:0}
+.test{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.82rem;border-top:1px dashed var(--line);padding-top:6px}
+.test .yn{display:flex;gap:4px}
+.test .yn button{border:1.5px solid var(--line);background:var(--bg);border-radius:6px;padding:1px 8px;font-size:.8rem}
+.test .yn button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg);font-weight:700}
+.test .res{grid-column:1/-1;font-size:.78rem}
+.test .res.ok{color:var(--yes)} .test .res.bad{color:var(--no)}
+.lvl{border-radius:12px;background:var(--surface);padding:12px;display:grid;gap:8px}
+.lvl .big{font-size:1.15rem;font-weight:900;color:var(--accent)}
+.levels{display:grid;gap:6px}
+.levels div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.86rem;background:var(--bg)}
+.levels div.me{border:2px solid var(--accent)}
+.levels b{display:block;font-size:.82rem;color:var(--accent)}
+
+.adv-box{margin-top:12px;display:grid;gap:10px}
+.adv-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.adv-card h3{font-size:.98rem;margin-bottom:4px}
+.adv-card p{margin:0;font-size:.9rem}
+.stop{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--surface);font-size:.92rem}
+.stop b{color:var(--accent)}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;min-width:420px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+
+/* 總結 */
+.summary{margin-top:34px;border:2px solid var(--accent);border-radius:16px;padding:16px;display:grid;gap:14px}
+.summary h2{font-size:1.2rem;font-weight:900}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.score div{background:var(--surface);border-radius:10px;padding:8px 10px}
+.score b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.score small{color:var(--muted);font-size:.78rem}
+.todo{margin:0;padding-left:1.2em;font-size:.92rem}
+.todo:empty::before{content:"還沒有標成「沒有」或「部分」的項目。";color:var(--muted);margin-left:-1.2em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1.5px solid var(--accent);background:var(--bg);color:var(--accent);border-radius:10px;padding:8px 14px;font-weight:700}
+.btn.solid{background:var(--accent);color:var(--bg)}
+.btn.big{padding:12px 18px;font-size:1.05rem}
+.status{font-size:.85rem;color:var(--muted)}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem}
+.foot{margin-top:28px;font-size:.9rem}
+.foot a{color:var(--accent);font-weight:700}
+.only-print{display:none}
+
+/* 報告視窗 */
+.overlay{position:fixed;inset:0;z-index:20;background:var(--shade);display:grid;place-items:start center;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--bg);border-radius:16px;padding:14px;max-width:560px;width:100%;display:grid;gap:10px}
+.sheet img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.sheet p{margin:0;font-size:.85rem;color:var(--muted)}
+
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{--bg:#fff;--fg:#000;--muted:#444;--line:#999;--surface:#fff}
+  body{font-size:10.5pt}
+  .wrap{padding:0;max-width:none}
+  .bar,.no-print,details.tip summary,.vague,.summary .row,.summary .mode,.confirm,.setup,.overlay{display:none!important}
+  .only-print{display:block}
+  details.tip .exs{display:grid!important;gap:2px;margin-top:2px}
+  .ex{padding:2px 6px;font-size:8.5pt;border:none}
+  .item{break-inside:avoid;padding:6px 8px;background:#fff!important;border-color:#999!important}
+  .pick button{background:#fff!important;color:#000!important;border-color:#000!important;font-weight:400!important;padding:2px 6px}
+  .pick button::before{content:"□ "}
+  .layer{margin-top:14px}
+  .summary{break-inside:avoid;border-width:1px}
+  textarea{min-height:60px;border-color:#999}
+}
+@media (prefers-reduced-motion:no-preference){.item,.pick button,.cards2 button{transition:background-color .15s,border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>學習歷程檢核表</h1>
+    <p class="sub">武陵高中 資源教室｜第二次學習歷程工作坊</p>
+    <p class="sub">先判斷作品類型，再一題一題對照作品，按「有／部分／沒有」。最後可以下載一張簡報健檢報告。</p>
+  </header>
+
+  <section class="setup" aria-label="基本資料">
+    <div class="field"><b>判斷作品類型</b>
+      <div class="cards2" id="kind">
+        <button type="button" data-v="course" aria-pressed="true"><b>課程學習成果</b><small>課堂上的作品、報告、學習單。要老師認證。</small></button>
+        <button type="button" data-v="multi" aria-pressed="false"><b>多元表現</b><small>社團、幹部、服務學習、檢定、競賽、自主學習等。不用認證。</small></button>
+      </div>
+    </div>
+    <div class="field"><label for="subj"><b id="subj-l">科目</b></label>
+      <select id="subj"></select>
+      <p class="hint" id="subj-h"></p>
+    </div>
+    <div class="field"><label for="ttl"><b>作品名稱</b></label><input type="text" id="ttl" placeholder="例：無障礙創作：讓高齡者的故事流動起來"></div>
+    <div class="field"><b>你現在是哪一種？（會幫你標出先看哪裡）</b>
+      <div class="who" id="who">
+        <button type="button" data-v="1" aria-pressed="false"><span class="lv">先看第一層</span><b>不知道從何開始</b><small>先掌握基本架構</small></button>
+        <button type="button" data-v="2" aria-pressed="false"><span class="lv">先看第二層</span><b>開始了，不確定放什麼</b><small>學會篩選與整理內容</small></button>
+        <button type="button" data-v="adv" aria-pressed="false"><span class="lv">看進階提醒</span><b>想追求卓越</b><small>展現自己的特色與價值</small></button>
+      </div>
+    </div>
+  </section>
+  <p class="only-print">檢核人：＿＿＿＿＿＿　班級：＿＿＿　作品名稱：＿＿＿＿＿＿＿＿＿＿＿＿＿＿<br>作品類型：□ 課程學習成果（科目：＿＿＿＿＿＿）　□ 多元表現（類別：＿＿＿＿＿＿）</p>
+
+  <nav class="bar" aria-label="檢核進度"><ol id="bar"></ol></nav>
+
+  <main id="layers"></main>
+
+  <section class="summary" id="sum" aria-labelledby="sum-h">
+    <h2 id="sum-h">檢核結果</h2>
+    <div class="score" id="score"></div>
+    <div>
+      <b>還要補的地方（第一層排最前面，先改）</b>
+      <ol class="todo" id="todo"></ol>
+    </div>
+    <div class="field mode"><b>這次檢核的是？（決定報告的樣子）</b>
+      <div class="cards2" id="mode">
+        <button type="button" data-v="self" aria-pressed="true"><b>我自己的作品</b><small>產生「簡報健檢報告」，附上修改處方。</small></button>
+        <button type="button" data-v="peer" aria-pressed="false"><b>觀摩別人的作品</b><small>產生「作品觀摩偵探卡」，收集可以偷學的招式。</small></button>
+      </div>
+    </div>
+    <div class="field"><label for="note1"><b id="note1-l"></b></label><textarea id="note1"></textarea></div>
+    <div class="field"><label for="note2"><b id="note2-l"></b></label><textarea id="note2"></textarea></div>
+    <div class="row">
+      <button type="button" class="btn solid big" id="make"></button>
+      <button type="button" class="btn" id="copy">複製文字結果</button>
+      <button type="button" class="btn" id="reset">全部清除</button>
+    </div>
+    <span class="status" id="msg" aria-live="polite"></span>
+    <div class="confirm" id="confirm" hidden>確定要清除所有勾選和筆記嗎？<button type="button" class="btn solid" id="yes">清除</button><button type="button" class="btn" id="no">取消</button></div>
+    <textarea id="copybox" readonly hidden></textarea>
+  </section>
+
+  <p class="foot no-print"><a href="https://wlsh254-gif.github.io/learning-process/" target="_blank" rel="noopener">前往學習歷程工具包 ↗</a></p>
+</div>
+
+<div class="overlay" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ov-h">
+  <div class="sheet">
+    <h2 id="ov-h" style="font-size:1.05rem">你的報告</h2>
+    <img id="ov-img" alt="簡報健檢報告圖片">
+    <div class="row"><button type="button" class="btn solid" id="dl">下載圖片</button><button type="button" class="btn" id="ov-close">關閉</button></div>
+    <p>按了沒反應？手機請長按圖片「儲存到相簿」，電腦請在圖片上按右鍵「另存圖片」。</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const SUBJ={
+    course:[["語文",["國文","英文","第二外語"]],["數學",["數學"]],["自然",["物理","化學","生物","地球科學","自然探究與實作"]],["社會",["歷史","地理","公民與社會","社會探究與實作"]],["藝能",["音樂","美術","藝術生活"]],["科技",["生活科技","資訊科技"]],["健體",["體育","健康與護理"]],["生活",["家政","全民國防教育"]],["校訂與選修",["校訂必修","多元選修","其他課程"]]],
+    multi:[["多元表現",["社團活動","幹部經歷","服務學習","檢定證照","競賽參與","彈性學習（自主學習）","作品成果","職場學習","其他多元表現"]]]
+  };
+  /* 每題：k 標籤, q 題目, ok 正例, bad 反例, why 反例問題, fix 處方, note 補充 */
+  const LAYERS=[
+    {id:"L1",lv:1,name:"第一層",title:"基本要求",desc:"有作品、有架構、內容完整，能清楚呈現學習。每一份都要做到。",groups:[
+      {g:"五個向度",r:"架構完整",items:[
+        {k:"主題",q:"一句話就說得出這份作品在做什麼",ok:"「我們訪談社區長輩，設計一個讓他們用語音記錄回憶的平台。」",bad:"「這是我公共議題課的報告。」",why:"看不出到底做了什麼。",fix:"在第一頁用一句話寫出「我做了什麼」。",note:"主題普通沒有關係，有真實投入就好。"},
+        {k:"動機",q:"有交代為什麼想做這件事",ok:"「我家附近的埤塘被填平蓋房子，我想知道埤塘為什麼越來越少。」",bad:"「因為老師規定要做。」",why:"只寫這句，看不出你自己的想法。",fix:"補一句「我會做這個，是因為……」，寫出自己的原因。"},
+        {k:"目標",q:"有說明想達到什麼，或想解決什麼問題",ok:"「希望做出一個長輩不用打字也能用的記錄工具。」",bad:"「希望能學到很多東西。」",why:"太空泛，之後沒辦法檢討有沒有做到。",fix:"寫出一個具體想達成的目標，或想解決的問題。"},
+        {k:"內容",q:"有寫清楚學了什麼（課程重點、概念、技能）",ok:"「這個單元學三角函數，重點是用仰角和距離算出高度。」",bad:"「上課學了很多數學。」",why:"讀者不知道學了哪些東西。",fix:"說清楚這門課或這次活動學了哪些重點。"},
+        {k:"過程",q:"實際做了什麼，有具體細節（步驟、次數、時間、方法）",ok:"「準備清水、鹽水、檸檬水三組蘋果，每 10 分鐘拍一次照，共做兩輪。」",bad:"「我們做了實驗，然後記錄結果。」",why:"沒有步驟、次數、方法。",fix:"加上步驟、次數、時間或方法。"},
+        {k:"挑戰",q:"有寫遇到的困難，也有寫怎麼處理",ok:"「配音時口型一直對不上，我們把台詞切成五段，一段一段練。」",bad:"「過程中遇到很多困難，但我們都克服了。」",why:"沒說是什麼困難，也沒說怎麼克服。",fix:"寫一個真的遇到的困難，再寫你怎麼處理。",note:"只寫困難、沒寫怎麼處理，算「部分」。"},
+        {k:"成果",q:"有具體成果或證據（照片、作品、數據、回饋）",ok:"放上成品照片，並寫「10 次上籃，從進 2 球進步到進 6 球」。",bad:"只寫「最後順利完成了」。",why:"沒有照片、數據或任何證據。",fix:"放照片、數據或別人的回饋當證據。",note:"失敗或沒達到目標，也可以當成果，重點是寫出你從中學到什麼。"},
+        {k:"反思",q:"有寫自己學到什麼或改變了什麼",ok:"「我發現事前先問使用者需要什麼，可以少走很多冤枉路。」",bad:"「這次活動讓我收穫很多，我覺得很有意義。」",why:"看不出學到什麼。第二層會再細看反思。",fix:"寫出一件你學到或改變的事。"}
+      ]}
+    ]},
+    {id:"L2",lv:2,name:"第二層",title:"反思品質",desc:"反思要具體：問題 → 原因 → 改變 → 未來，不要只寫感想。",groups:[
+      {g:"反思不要只寫感想",r:"反思深度",flow:true,items:[
+        {k:"問題",q:"反思有寫出「我遇到了什麼問題」",ok:"「我沒有達到原本每週讀完一章的進度。」",bad:"「過程有點不順利。」",why:"沒說哪裡不順利。",fix:"寫出具體遇到什麼問題。"},
+        {k:"原因",q:"有分析「為什麼會發生」",ok:"「原本的計畫沒考慮到段考週，時間根本不夠。」",bad:"「因為我太懶了。」",why:"只怪自己，沒找出真正的原因。",fix:"分析問題為什麼會發生。"},
+        {k:"改變",q:"有寫「我怎麼理解或改變」",ok:"「我發現自己比較適合短時間、多次的讀書方式。」",bad:"「我以後會更努力。」",why:"沒說你對自己有什麼新的認識。",fix:"寫出你對自己或這件事的新理解。"},
+        {k:"未來",q:"有寫「下次可以怎麼做得更好」",ok:"「下次把目標拆成每週兩節，並用表格記錄進度。」",bad:"「希望下次能做得更好。」",why:"沒有具體、做得到的方法。",fix:"寫出下次具體可以怎麼做。"},
+        {k:"不空泛",q:"沒有「很有趣、學到很多、收穫很多」這類空泛句",ok:"「上台前我手一直抖，講完後同學問了三個問題，我才知道大家有聽進去。」",bad:"「這次報告很有趣，學到很多。」",why:"每一句感想後面，都要接一個具體的例子。",fix:"用下面的「反思拆解卡」把反思拆成四格，換成只有你才寫得出的細節。",extra:"vague"}
+      ]}
+    ]},
+    {id:"L3",lv:3,name:"第三層",title:"設計檢核",desc:"內容有取捨、架構清楚，版面好讀。",groups:[
+      {g:"內容有選擇",r:"內容選擇",items:[
+        {k:"成果有挑",q:"挑最有代表性的成果，並說明它為什麼重要",ok:"放兩張最能看出改版前後差別的照片，並說明差在哪裡。",bad:"把 20 張活動照片全部貼上，沒有說明。",why:"讀者找不到重點。背景和方法可以簡潔，問題分析和收穫多寫一點。",fix:"只留最有代表性的成果，並說明為什麼重要。"},
+        {k:"有邏輯",q:"有目錄或段落小標題，讀者能快速找到重點",ok:"有目錄，依序是：摘要與動機 → 過程 → 成果 → 反思，每頁都有小標題。",bad:"想到什麼寫什麼，成果放在最前面，反思夾在中間。",why:"讀者要自己拼湊順序。",fix:"加上目錄，每段加小標題。"}
+      ]},
+      {g:"版面易讀",r:"版面易讀",items:[
+        {k:"一頁一重點",q:"一頁只講一件事，沒有塞滿文字",ok:"這頁只講「第一次測試的結果」，三行字配一張圖。",bad:"一頁塞滿十幾行字和四張照片。",why:"重點被淹沒。適度留白，重要資訊反而更突出。",fix:"一頁只留一個重點，多的拆到下一頁。"},
+        {k:"風格一致",q:"字體、標題、間距、配色前後一致，全份最多 3 個顏色",ok:"全份用同一種字體，標題都在左上，主色只有 2～3 個。",bad:"每頁換一種字體和底色，標題一下在左、一下在中間。",why:"排版是為了幫讀者看懂，不是裝飾。",fix:"統一字體和標題位置，顏色減到 3 個以內。"},
+        {k:"看得清楚",q:"內文字不要太小（簡報建議 18pt 以上）",ok:"內文 18pt 以上，用手機打開不用放大就能讀。",bad:"為了塞進一頁，把字縮到 10pt。",why:"讀者看不清楚就會跳過。",fix:"把內文字放大到 18pt 以上。"},
+        {k:"照片說明",q:"每張照片都配一句說明",ok:"照片下寫「第二次試用，長輩說按鈕太小，所以我們改大。」",bad:"只放照片，或只寫「活動照片」。",why:"讀者不知道這張照片要證明什麼。",fix:"每張照片下補一句說明。"}
+      ]}
+    ]}
+  ];
+  const TYPES=[["自主學習","動機、目標、規劃、執行、成果、反思"],["探究實作","問題發現、研究方法、分析、解決方案、結論"],["小論文","研究動機、目的、文獻、方法、結果、結論、參考文獻"],["活動或實作","任務、角色、行動、成果、遇到的挑戰、學習"],["設計作品","使用者需求、設計概念、原型、測試、迭代、成果"]];
+
+  /* ---------- 空泛詞與段落判斷資料庫 ---------- */
+  const DEG="(?:很|非常|超級?|十分|相當|真的|好|蠻|滿|挺|特別|格外|無比|極|最)";
+  const VG=[
+    {c:"空泛形容",tip:"哪裡有趣、哪裡開心？寫出一個讓你有這種感覺的具體時刻。",re:[
+      DEG+"(?:很)?(?:有趣|好玩|開心|快樂|棒|讚|充實|精彩|豐富|難忘|有意思|厲害|感動|興奮|值得|有收穫|有成就感|有意義|不錯|好|美好|特別|新奇|酷)",
+      "(?:有趣|好玩|開心)又(?:有趣|好玩|開心|充實|有意義)","收穫滿滿","滿載而歸","意義非凡","難能可貴"]},
+    {c:"空泛收穫",tip:"學到哪一件事？挑一個最重要的，寫清楚是什麼、怎麼學到的。",re:[
+      "(?:學|學習|收穫|成長|進步|獲得|得到|懂)(?:到|了)?(?:了)?(?:很多|好多|許多|不少|非常多|超多|良多|一堆)",
+      "受益(?:良多|匪淺)","獲益(?:良多|匪淺)","增廣見聞","開拓(?:了)?(?:我的)?(?:視野|眼界)","拓展(?:了)?(?:我的)?視野","大開眼界","讓我(?:有所)?成長","成長(?:了)?(?:很多|許多|不少)","學以致用","豐富的(?:經驗|收穫|知識)"]},
+    {c:"套話",tip:"不要直接寫結論。寫一件真的發生的事，讓讀者自己看出你學到了。",re:[
+      "(?:了解|體會|明白|知道|學會|感受|認識|發現)(?:到)?(?:了)?(?:團隊合作|合作|溝通|團結|分工|堅持|努力|責任|時間管理|規劃|細心|耐心)(?:的)?(?:重要|可貴|意義|價值|必要)",
+      "團隊合作(?:的)?(?:重要|精神|很重要)","培養(?:了)?(?:我的)?(?:團隊合作|合作|溝通|解決問題|領導|思考|表達|獨立思考|批判思考|自主學習)(?:的)?能力",
+      "寶貴的(?:經驗|一課|經歷|回憶)","(?:永生|一生|畢生|終生)難忘","印象(?:非常|很|最)?深刻","感觸(?:良多|很深|很多|頗深)","深刻(?:的)?體會",
+      "(?:很大|許多|不少)的啟發","受到(?:了)?(?:很大的)?啟發","美好的回憶","難得的(?:經驗|機會|體驗)",
+      "是一次(?:很|非常|超)?(?:棒|好|難得|寶貴|特別|有意義|難忘)的(?:經驗|體驗|經歷|活動)","讓我更(?:加)?(?:了解|認識|明白)","更加認識(?:了)?自己",
+      "(?:一分耕耘[，,]?一分收穫|失敗為成功之母|皇天不負苦心人|團結力量大|天下無難事|有志者事竟成)"]},
+    {c:"抽象感悟",tip:"換人測試：這句換成別人的作品也成立嗎？寫出只有你的作品才有的細節。",re:[
+      "激發(?:了)?(?:我的)?(?:想像力|創造力|創意|潛能|熱情|興趣)(?:與|和|及|跟)?(?:想像力|創造力|創意)?","啟發(?:了)?(?:我的?)?(?:思考|想法)?",
+      "(?:更加?)?(?:深入|深刻)(?:的|地)?(?:體會|了解|認識|感受|思考)(?:到)?","(?:背後|其中|字裡行間)(?:所)?(?:隱含|蘊含|蘊藏|隱藏)(?:的)?(?:意涵|意義|道理|哲理|涵義)",
+      "體悟","感觸","(?:不一樣|不同)的(?:體悟|感觸|感受|想法|收穫|體會|視角)","人生(?:旅途|道路|的路上|中的)","風風雨雨","赤子之心","微笑(?:看待|面對)","勇敢(?:面對|追夢)",
+      "(?:心靈|心境)(?:的)?(?:成長|洗禮|饗宴)","獲得(?:了)?(?:許多|很多)?(?:啟發|感動)","(?:許多|很多|不少)可以改進的地方","還有(?:很多|許多)(?:進步|改進)的空間","隨著年齡(?:的)?增長","擁有(?:一顆)?(?:善良|感恩|勇敢|堅強)的心"]},
+    {c:"空泛過程",tip:"是什麼困難？你怎麼處理？各寫一句，讀者才看得到你的努力。",re:[
+      "遇到(?:了)?(?:很多|許多|不少|一些|各種|重重|大大小小)(?:的)?(?:困難|問題|挑戰|阻礙|難關|狀況)","(?:最後|最終)(?:都|也|還是|終於)?(?:一一)?(?:克服|解決|突破)(?:了)?","(?:都|終於|成功)(?:一一)?(?:克服|突破)(?:了)?","克服(?:了)?(?:所有|這些|重重|種種)(?:的)?(?:困難|問題|難關)","一一克服","迎刃而解","順利(?:地)?完成","圓滿(?:完成|落幕|成功|結束)","過程(?:很|非常|十分)?(?:辛苦|艱辛|不容易)","付出(?:了)?(?:很多|許多)(?:心血|努力|時間)"]},
+    {c:"空泛未來",tip:"下次具體會怎麼做？寫出方法、次數或時間，例如「每週練兩次」。",re:[
+      "(?:會|要|將|必須|一定要)?(?:更加|更|繼續|好好|持續|不斷)(?:地)?(?:努力|加油|用心|認真|進步|學習|精進)",
+      "再接再厲","精益求精","做得更好","繼續保持","繼續加油","朝(?:著)?(?:目標|夢想)(?:前進|邁進)","不會放棄","永不放棄"]},
+    {c:"空泛影響",tip:"說明幫助在哪裡，例如和你想讀的科系、未來想做的事有什麼關係。",re:[
+      "對(?:我的|我)?(?:未來|以後|人生|將來|生活)(?:很|非常|超|也)?(?:有|產生)?(?:了)?(?:很大的?)?(?:幫助|影響|助益|意義)",
+      "受用無窮","(?:終身|一輩子|一生)受用","奠定(?:了)?(?:良好|穩固)的基礎","為(?:我的)?未來(?:鋪路|做準備)"]},
+    {c:"程度詞堆疊",tip:"把「真的、非常」拿掉，改用事實或數字說明有多……",re:[
+      "非常非常","真的真的","超級無敵","真的(?:很|非常|超)","非常的","十分的"]}
+  ].map(g=>({...g,rx:new RegExp(g.re.join("|"),"g")}));
+  const STEP={
+    問題:/(?:困難|問題|卡住|卡關|不會|失敗|沒有達到|沒達到|來不及|不順|錯誤|出錯|狀況|挑戰|瓶頸|不懂|搞不懂|吵架|衝突|超時|落後|改進|不夠|不足|太小|太大|太多|太少|不清楚|看不懂|不好看)/,
+    原因:/(?:因為|由於|原因|導致|造成|是因為|沒有考慮|沒考慮|忽略|太晚|沒有先|沒先)/,
+    改變:/(?:發現|意識到|了解到|原來|才知道|明白|學會|改成|調整|改用|開始|轉變|體認|體會)/,
+    未來:/(?:下次|未來|之後|以後|接下來|打算|計畫|往後|下一次|下一步|將來|我(?:都|也|一定|就)?會(?:學著|開始|試著|先|改用|記得))/
+  };
+  /* 反思拆解卡 */
+  const CATS=["問題","原因","改變","未來"];
+  const TESTS={
+    問題:[{id:"p1",q:"有說出「哪裡」不好嗎？（例如：字太小、放在角落）",pass:"y",ok:"有具體位置，很好。",bad:"只列出項目。補一句「哪裡不好、不好在哪」。"}],
+    原因:[{id:"c1",q:"有說出「為什麼」會這樣嗎？（不是只寫「我不夠努力」）",pass:"y",ok:"有找到原因。",bad:"補一句「會這樣是因為……」。"}],
+    改變:[{id:"g1",q:"換人測試：這句換成別人的作品，也說得通嗎？",pass:"n",ok:"只有你的作品才寫得出來。",bad:"太空泛。寫出只有你的作品才有的細節。"},
+          {id:"g2",q:"證據測試：能指出作品哪一頁、哪個地方證明嗎？",pass:"y",ok:"有證據。",bad:"說出是哪一個發現，最好能指到作品裡的地方。"}],
+    未來:[{id:"f1",q:"下一步測試：能變成下次做得到、別人看得到的動作嗎？",pass:"y",ok:"是做得到的動作。",bad:"只有態度。改成一個具體動作，例如「先印試印稿」。"},
+          {id:"f2",q:"連線檢查：有回應上面寫的「問題」嗎？",pass:"y",ok:"前後有連起來。",bad:"前後斷線了。未來的做法要能解決前面的問題。"}]
+  };
+  const STARTER={問題:"這格是空的。試著寫：「我遇到的問題是……，不好的地方在……」",原因:"這格是空的。試著寫：「會這樣是因為……」",改變:"這格是空的。試著寫：「我因此發現……」或「我把……改成……」",未來:"這格是空的。試著寫：「下次我會先……」"};
+  const LEVELS=[
+    {n:"第 1 級：只有感想"},
+    {n:"第 2 級：有材料，還沒串起來"},
+    {n:"第 3 級：一路串起來"}
+  ];
+  function scan(s){
+    const ranges=[], cats=new Set();
+    VG.forEach(g=>{g.rx.lastIndex=0;let m;while((m=g.rx.exec(s||""))){if(!m[0])break;ranges.push([m.index,m.index+m[0].length]);cats.add(g.c);}});
+    ranges.sort((a,b)=>a[0]-b[0]);
+    const merged=[];ranges.forEach(r=>{const l=merged[merged.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else merged.push(r.slice());});
+    return {merged,cats:[...cats],words:[...new Set(merged.map(([a,b])=>s.slice(a,b)))]};
+  }
+  function boxStatus(k,text){
+    if(!text.trim()) return "empty";
+    const ts=TESTS[k];
+    if(ts.some(t=>!st.rt[t.id])) return "todo";
+    return ts.every(t=>st.rt[t.id]===t.pass)?"ok":"weak";
+  }
+  function rfSummary(){
+    const boxes={}, stat={};
+    CATS.forEach(k=>{boxes[k]=(st.box[k]||"").trim();stat[k]=boxStatus(k,boxes[k]);});
+    if(!st.vtext.trim()&&CATS.every(k=>!boxes[k])) return null;
+    let level=1;
+    if(CATS.every(k=>stat[k]==="ok")) level=3;
+    else if(boxes.問題&&(boxes.改變||boxes.未來)) level=2;
+    const vague=CATS.reduce((n,k)=>n+scan(boxes[k]).merged.length,0);
+    const firstFix=CATS.find(k=>stat[k]==="empty"||stat[k]==="weak");
+    let tip="";
+    if(firstFix) tip=stat[firstFix]==="empty"?STARTER[firstFix].replace("這格是空的。","「"+firstFix+"」還沒寫。"):("「"+firstFix+"」要加強："+TESTS[firstFix].find(t=>st.rt[t.id]&&st.rt[t.id]!==t.pass).bad);
+    return {boxes,stat,level,vague,tip};
+  }
+
+  const KEY="wl-check-v1";
+  let st={kind:"course",subj:{course:"",multi:""},who:"",title:"",v:{},n1:"",n2:"",mode:"self",vtext:"",box:{問題:"",原因:"",改變:"",未來:""},rt:{}};
+  try{const s=JSON.parse(localStorage.getItem(KEY))||{};Object.assign(st,s);if(typeof st.subj!=="object"||!st.subj)st.subj={course:"",multi:""};if(st.mode!=="peer")st.mode="self";if(!st.box||typeof st.box!=="object")st.box={};CATS.forEach(k=>{if(typeof st.box[k]!=="string")st.box[k]="";});delete st.rf;if(!st.rt||typeof st.rt!=="object")st.rt={};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const $=id=>document.getElementById(id);
+  const el=(t,a={},...k)=>{const n=document.createElement(t);for(const[x,y]of Object.entries(a)){if(y==null)continue;if(x==="class")n.className=y;else if(x==="text")n.textContent=y;else if(x.startsWith("on"))n.addEventListener(x.slice(2),y);else n.setAttribute(x,y);}k.flat().forEach(c=>c!=null&&n.append(c));return n;};
+
+  let cnt=0; const ALL=[];
+  LAYERS.forEach(L=>L.groups.forEach(G=>G.items.forEach(it=>{cnt++;ALL.push(Object.assign({L,G,no:cnt,key:L.id+"-"+it.k},it));})));
+
+  function btnGroup(id,prop){
+    $(id).querySelectorAll("button").forEach(b=>{
+      b.setAttribute("aria-pressed",String(st[prop]===b.dataset.v));
+      b.onclick=()=>{st[prop]=(prop==="who"&&st.who===b.dataset.v)?"":b.dataset.v;save();renderAll();};
+    });
+  }
+  function renderSubj(){
+    const s=$("subj"), course=st.kind==="course";
+    $("subj-l").textContent=course?"科目":"類別";
+    $("subj-h").textContent=course?"選這份成果是哪一科的課堂作品。":"選這份多元表現屬於哪一類。";
+    s.innerHTML="";
+    s.append(el("option",{value:"",text:course?"請選擇科目":"請選擇類別"}));
+    SUBJ[st.kind].forEach(([g,list])=>{const og=el("optgroup",{label:g});list.forEach(x=>og.append(el("option",{value:x,text:x})));s.append(og);});
+    s.value=st.subj[st.kind]||"";
+  }
+  $("subj").addEventListener("change",e=>{st.subj[st.kind]=e.target.value;save();});
+
+  /* 反思拆解卡 */
+  function vagueTool(){
+    /* 步驟 1：原文 */
+    const ta=el("textarea",{id:"vague-in",placeholder:"把你的反思或心得整段貼在這裡",style:"min-height:120px"});
+    ta.value=st.vtext||"";
+    let sel=[0,0];
+    const keepSel=()=>{if(document.activeElement===ta||ta.selectionEnd>ta.selectionStart) sel=[ta.selectionStart,ta.selectionEnd];};
+    ["select","mouseup","keyup","touchend"].forEach(ev=>ta.addEventListener(ev,keepSel));
+    document.addEventListener("selectionchange",()=>{if(document.activeElement===ta) keepSel();});
+    const flag=el("div",{class:"flag","aria-live":"polite"});
+    const sendMsg=el("span",{class:"status","aria-live":"polite"});
+    const refs={};
+    const sendBtns=el("div",{class:"cbtn",role:"group","aria-label":"把選取的文字放進哪一格"},CATS.map(k=>el("button",{type:"button",text:"放進「"+k+"」",onclick:()=>{
+      keepSel();
+      const piece=ta.value.slice(sel[0],sel[1]).trim();
+      if(!piece){sendMsg.textContent="先在上面的文字裡反白選取一段（手機請長按文字）。";return;}
+      const box=refs[k].ta; box.value=(box.value.trim()?box.value.trim()+"\n":"")+piece;
+      st.box[k]=box.value; save(); refresh();
+      sendMsg.textContent="已放進「"+k+"」。";
+    }})));
+    const drawFlag=()=>{const w=scan(ta.value).words;flag.textContent=w.length?"電腦提醒：原文中這些說法可能空泛：「"+w.join("」「")+"」":"";};
+    ta.addEventListener("input",()=>{st.vtext=ta.value;save();drawFlag();refresh();});
+
+    /* 步驟 2：四格 */
+    const boxes=el("div",{class:"boxes"},CATS.map(k=>{
+      const bta=el("textarea",{id:"box-"+k,placeholder:STARTER[k].replace("這格是空的。",""),style:"min-height:70px;font-size:.9rem"});
+      bta.value=st.box[k]||"";
+      bta.addEventListener("input",()=>{st.box[k]=bta.value;save();refresh();});
+      const pill=el("span",{class:"tag mid"}), warn=el("div",{class:"flag"}), tests=el("div",{style:"display:grid;gap:4px"});
+      const wrapEl=el("div",{class:"box"},el("div",{class:"box-h"},el("label",{for:"box-"+k},el("b",{text:k})),pill),bta,warn,tests);
+      refs[k]={ta:bta,pill,warn,tests,wrap:wrapEl};
+      return wrapEl;
+    }));
+    const lvl=el("div",{class:"lvl"});
+    function refresh(){
+      const r=rfSummary();
+      CATS.forEach(k=>{
+        const R=refs[k], s=boxStatus(k,st.box[k]||"");
+        const p=s==="empty"?["缺","bad"]:s==="ok"?["OK","ok"]:s==="weak"?["要加強","bad"]:["待測試","mid"];
+        R.wrap.dataset.s=s; R.pill.className="tag "+p[1]; R.pill.textContent=p[0];
+        const w=scan(st.box[k]||"").words; R.warn.textContent=w.length?"可能空泛：「"+w.join("」「")+"」":"";
+        R.tests.innerHTML="";
+        if(s!=="empty") TESTS[k].forEach(t=>{
+          const a=st.rt[t.id]||"";
+          R.tests.append(el("div",{class:"test"},el("span",{text:t.q}),
+            el("div",{class:"yn"},[["y","是"],["n","否"]].map(([v,l])=>el("button",{type:"button","aria-pressed":String(a===v),text:l,onclick:()=>{st.rt[t.id]=(a===v?"":v);save();refresh();}}))),
+            a?el("span",{class:"res "+(a===t.pass?"ok":"bad"),text:(a===t.pass?"✔ ":"✘ ")+(a===t.pass?t.ok:t.bad)}):null));
+        });
+      });
+      lvl.innerHTML="";
+      const level=r?r.level:1;
+      lvl.append(el("div",{class:"big",text:r?LEVELS[level-1].n:"還沒開始"}),
+        el("div",{style:"font-size:.9rem",text:!r?"先貼上反思，或直接在四格裡寫。":r.tip?"下一步："+r.tip:"四格都通過測試，反思已經一路串起來了！"}));
+    }
+    drawFlag(); refresh();
+    return el("div",{class:"vague no-print"},el("h3",{text:"反思拆解卡"}),
+      el("p",{text:"把反思拆成「問題 → 原因 → 改變 → 未來」四格，再用測試檢查每一格夠不夠具體。"}),
+      el("h4",{text:"步驟 1｜貼上反思，反白一段文字，放進對的格子"}),
+      el("p",{class:"hint",style:"margin:0",text:"要切多長由你決定。跟反思無關的句子不用放。手機請長按文字選取。"}),
+      ta,flag,sendBtns,sendMsg,
+      el("h4",{text:"步驟 2｜檢查四格，回答測試"}),
+      el("p",{class:"hint",style:"margin:0",text:"格子可以直接修改或補寫。空的格子就是反思還缺的部分。"}),
+      boxes,
+      el("h4",{text:"步驟 3｜我的反思在第幾級？"}),lvl);
+  }
+  function typeTable(){
+    return el("div",{class:"tbl"},el("table",{},el("thead",{},el("tr",{},el("th",{text:"作品類型"}),el("th",{text:"適合的呈現方式"}))),
+      el("tbody",{},TYPES.map(r=>el("tr",{},el("td",{text:r[0]}),el("td",{text:r[1]}))))));
+  }
+
+  function itemRow(x){
+    const v=st.v[x.key]||"";
+    const pick=el("div",{class:"pick",role:"group","aria-label":x.k+"的判定"},
+      [["y","有"],["p","部分"],["n","沒有"]].map(([k,t])=>el("button",{type:"button","data-k":k,"aria-pressed":String(v===k),text:t,onclick:()=>{st.v[x.key]=(st.v[x.key]===k?"":k);save();renderAll(x.key);}})));
+    const exs=el("div",{class:"exs"},
+      el("div",{class:"ex"},el("span",{class:"tag ok",text:"✔ 正例"}),el("span",{text:x.ok})),
+      el("div",{class:"ex"},el("span",{class:"tag bad",text:"✘ 反例"}),el("span",{},x.bad,x.why?el("span",{class:"why",text:"　→ "+x.why}):null)),
+      x.note?el("p",{class:"note",text:"小提醒："+x.note}):null);
+    return el("li",{class:"item","data-v":v||null,id:"it-"+x.key},
+      el("div",{class:"q"},el("span",{class:"num",text:String(x.no).padStart(2,"0")}),el("b",{text:x.k+"："}),x.q),
+      pick,
+      el("details",{class:"tip"},el("summary",{text:"看正例與反例"}),exs));
+  }
+
+  function renderLayers(){
+    const m=$("layers"); m.innerHTML="";
+    LAYERS.forEach(L=>{
+      const f=st.who===String(L.lv);
+      const sec=el("section",{class:"layer"+(f?" focus":""),id:L.id,"aria-labelledby":L.id+"-h"},
+        el("div",{class:"layer-head"},el("div",{class:"badge"},L.name.slice(0,2),el("br"),L.name.slice(2)),
+          el("div",{},el("h2",{id:L.id+"-h"},L.title,f?el("span",{class:"focus-tag",text:"先看這層"}):null),el("p",{text:L.desc}))));
+      L.groups.forEach(G=>{
+        sec.append(el("div",{class:"group",text:G.g}));
+        if(G.flow) sec.append(el("div",{class:"flow"},el("b",{text:"問題"}),el("i",{text:"→"}),el("b",{text:"原因"}),el("i",{text:"→"}),el("b",{text:"改變"}),el("i",{text:"→"}),el("b",{text:"未來"})));
+        sec.append(el("ul",{class:"items"},G.items.map(it=>itemRow(ALL.find(a=>a.key===L.id+"-"+it.k)))));
+        if(G.items.some(it=>it.extra==="vague")) sec.append(vagueTool());
+      });
+      if(L.lv===3) sec.append(el("div",{class:"stop"},el("b",{text:"重質不重量："}),"三層都做到了，就可以停下來。不用因為別人的作品很精美，就一直重做自己的排版。"));
+      m.append(sec);
+    });
+    const f3=st.who==="adv";
+    m.append(el("section",{class:"layer"+(f3?" focus":""),id:"ADV","aria-labelledby":"ADV-h"},
+      el("div",{class:"layer-head"},el("div",{class:"badge"},"進階"),
+        el("div",{},el("h2",{id:"ADV-h"},"進階提醒",f3?el("span",{class:"focus-tag",text:"先看這裡"}):null),el("p",{text:"不用打勾。三層都做到後，想讓作品更有特色再看。"}))),
+      el("div",{class:"adv-box"},
+        el("div",{class:"adv-card"},el("h3",{text:"呈現方式可以不一樣"}),el("p",{text:"不必每份作品都長一樣，依作品類型選適合的呈現順序。"}),typeTable()),
+        el("div",{class:"adv-card"},el("h3",{text:"讓教授看到「這份作品是你做的」"}),el("p",{text:"把作品和自己的興趣、想讀的科系連起來，說明這次經驗讓你想繼續探索什麼。可以查想讀科系的「審查資料準備指引」，看他們重視哪些能力。"})))));
+  }
+
+  function stats(filter){const xs=ALL.filter(filter||(()=>true));const c={y:0,p:0,n:0,t:xs.length};xs.forEach(x=>{const v=st.v[x.key];if(v)c[v]++;});c.done=c.y+c.p+c.n;c.pct=c.t?Math.round((c.y+c.p*.5)/c.t*100):0;return c;}
+  const todoList=()=>ALL.filter(x=>st.v[x.key]==="n"||st.v[x.key]==="p")
+      .sort((a,b)=>(a.L.lv-b.L.lv)||((st.v[a.key]==="n"?0:1)-(st.v[b.key]==="n"?0:1))||(a.no-b.no));
+
+  function renderBar(){
+    $("bar").innerHTML="";
+    LAYERS.forEach(L=>{const c=stats(x=>x.L===L);
+      $("bar").append(el("li",{},el("a",{href:"#"+L.id},el("span",{class:"t"},el("span",{text:L.title}),el("span",{class:"n",text:c.y+"/"+c.t})),
+        el("span",{class:"track"},el("i",{class:"y",style:"width:"+(c.y/c.t*100)+"%"}),el("i",{class:"p",style:"width:"+(c.p/c.t*100)+"%"})))));});
+  }
+
+  function renderSummary(){
+    const c=stats();
+    $("score").innerHTML="";
+    [["有",c.y],["部分",c.p],["沒有",c.n]].forEach(([t,n])=>$("score").append(el("div",{},el("b",{text:n}),el("small",{text:t+"（共 "+c.t+" 題）"}))));
+    const todo=$("todo"); todo.innerHTML="";
+    todoList().forEach(x=>todo.append(el("li",{},el("a",{href:"#it-"+x.key,style:"color:inherit"},`${x.L.name}｜${x.k}（${st.v[x.key]==="n"?"沒有":"部分"}）`))));
+    const peer=st.mode==="peer";
+    $("note1-l").textContent=peer?"我要偷學的一招（在第幾頁？）":"最優先要改的一件事";
+    $("note2-l").textContent=peer?"我可以用在自己作品的地方":"打算怎麼改";
+    $("note1").placeholder=peer?"例：第 10 頁反思用「有效分工、打出亮點、溝通技巧」三個小標分段，很好讀":"例：第一層的「挑戰」只寫了困難，沒寫怎麼處理";
+    $("note2").placeholder=peer?"例：我的反思也用小標分段，每段寫一個問題和我的改變":"例：補一段：組員意見不同時，我提議用投票決定";
+    $("make").textContent=peer?"產生作品觀摩偵探卡":"產生簡報健檢報告";
+  }
+
+  function renderAll(focusKey){
+    btnGroup("kind","kind"); btnGroup("who","who"); btnGroup("mode","mode");
+    renderSubj(); renderLayers(); renderBar(); renderSummary();
+    if(focusKey){const b=document.querySelector("#it-"+CSS.escape(focusKey)+" .pick button[aria-pressed='true']")||document.querySelector("#it-"+CSS.escape(focusKey)+" .pick button");b&&b.focus({preventScroll:true});}
+  }
+
+  $("ttl").value=st.title||""; $("ttl").addEventListener("input",e=>{st.title=e.target.value;save();});
+  $("note1").value=st.n1||""; $("note1").addEventListener("input",e=>{st.n1=e.target.value;save();});
+  $("note2").value=st.n2||""; $("note2").addEventListener("input",e=>{st.n2=e.target.value;save();});
+
+  /* ---------- 圖像化報告（Canvas） ---------- */
+  const FONT='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+  const C={ink:"#23302E",soft:"#6B7A77",teal:"#1F6B63",tealL:"#DDF0EB",mint:"#EAF6F2",peach:"#FFF1E6",coral:"#F07C6C",coralL:"#FDE3DE",sun:"#FFC857",sunL:"#FFF3D6",leaf:"#4FAE7F",leafL:"#E0F4E8",white:"#FFFFFF",line:"#E4ECEA",pink:"#F9B9B0"};
+  const W=1080, PAD=56;
+  function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function font(ctx,w,s){ctx.font=`${w} ${s}px ${FONT}`;}
+  function wrap(ctx,text,maxW){const out=[];String(text).split("\n").forEach(par=>{let line="";for(const ch of par){if(ctx.measureText(line+ch).width>maxW&&line){if(/[，。、！？：；」』）,.!?:;)]/.test(ch)){out.push(line.slice(0,-1));line=line.slice(-1)+ch;}else{out.push(line);line=ch;}}else line+=ch;}out.push(line);});return out;}
+  function text(ctx,t,x,y,w,s,color,align){font(ctx,w,s);ctx.fillStyle=color;ctx.textAlign=align||"left";ctx.textBaseline="alphabetic";ctx.fillText(t,x,y);ctx.textAlign="left";}
+  function para(ctx,t,x,y,maxW,w,s,color,lh){font(ctx,w,s);const ls=wrap(ctx,t,maxW);ctx.fillStyle=color;ls.forEach((l,i)=>ctx.fillText(l,x,y+i*(lh||s*1.5)));return ls.length*(lh||s*1.5);}
+  function paraH(ctx,t,maxW,w,s,lh){font(ctx,w,s);return wrap(ctx,t,maxW).length*(lh||s*1.5);}
+  function card(ctx,y,h,fill,stroke){ctx.save();ctx.shadowColor="rgba(31,107,99,.10)";ctx.shadowBlur=24;ctx.shadowOffsetY=6;rr(ctx,PAD,y,W-PAD*2,h,32);ctx.fillStyle=fill||C.white;ctx.fill();ctx.restore();if(stroke){rr(ctx,PAD,y,W-PAD*2,h,32);ctx.lineWidth=3;ctx.strokeStyle=stroke;ctx.stroke();}}
+  function pill(ctx,t,x,y,bg,fg,s){font(ctx,700,s||26);const w=ctx.measureText(t).width+36,h=(s||26)+22;rr(ctx,x,y,w,h,h/2);ctx.fillStyle=bg;ctx.fill();ctx.fillStyle=fg;ctx.fillText(t,x+18,y+h/2+(s||26)*.36);return w;}
+  function heading(ctx,t,y,color,dot){ctx.fillStyle=dot||C.sun;ctx.beginPath();ctx.arc(PAD+44,y-12,10,0,Math.PI*2);ctx.fill();text(ctx,t,PAD+66,y,900,36,color||C.ink);}
+  function star(ctx,cx,cy,r,fill){ctx.beginPath();for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rad=i%2?r*.45:r;ctx.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a));}ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+
+  function mascot(ctx,x,y,s,mood,peer){
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineCap="round";ctx.lineJoin="round";
+    // 腳
+    ctx.strokeStyle=C.teal;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(55,150);ctx.lineTo(50,178);ctx.moveTo(115,150);ctx.lineTo(120,178);ctx.stroke();
+    ctx.fillStyle=C.teal;rr(ctx,36,174,26,12,6);ctx.fill();rr(ctx,108,174,26,12,6);ctx.fill();
+    // 手
+    ctx.beginPath();ctx.moveTo(8,95);ctx.lineTo(-14,peer?70:118);ctx.moveTo(162,95);ctx.lineTo(186,peer?120:72);ctx.stroke();
+    // 身體（簡報）
+    rr(ctx,0,10,170,145,26);ctx.fillStyle=C.white;ctx.fill();ctx.lineWidth=7;ctx.stroke();
+    rr(ctx,3.5,13.5,163,30,22);ctx.fillStyle=peer?C.coral:C.teal;ctx.fill();
+    ctx.fillStyle=C.white;[24,44,64].forEach(cx=>{ctx.beginPath();ctx.arc(cx,28,5,0,Math.PI*2);ctx.fill();});
+    // 臉
+    ctx.fillStyle=C.ink;[58,112].forEach(cx=>{ctx.beginPath();ctx.ellipse(cx,85,9,11,0,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle=C.white;[61,115].forEach(cx=>{ctx.beginPath();ctx.arc(cx,81,3.5,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle=C.pink;[40,130].forEach(cx=>{ctx.beginPath();ctx.ellipse(cx,106,12,7,0,0,Math.PI*2);ctx.fill();});
+    ctx.strokeStyle=C.ink;ctx.lineWidth=5;ctx.beginPath();
+    if(mood===2){ctx.arc(85,104,14,0.15*Math.PI,0.85*Math.PI);}else if(mood===1){ctx.moveTo(74,114);ctx.quadraticCurveTo(85,120,96,114);}else{ctx.arc(85,124,12,1.2*Math.PI,1.8*Math.PI);}
+    ctx.stroke();
+    if(peer){ // 放大鏡
+      ctx.strokeStyle=C.ink;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-14,70);ctx.lineTo(-30,40);ctx.stroke();
+      ctx.beginPath();ctx.arc(-42,18,26,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.75)";ctx.fill();ctx.lineWidth=8;ctx.strokeStyle=C.coral;ctx.stroke();
+      ctx.strokeStyle=C.white;ctx.lineWidth=4;ctx.beginPath();ctx.arc(-46,13,13,1.1*Math.PI,1.5*Math.PI);ctx.stroke();
+    } else { // 聽診器＋紅十字
+      ctx.strokeStyle=C.soft;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(186,72);ctx.quadraticCurveTo(205,110,180,135);ctx.stroke();
+      ctx.fillStyle=C.soft;ctx.beginPath();ctx.arc(178,138,9,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=C.coral;ctx.beginPath();ctx.arc(160,10,22,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=C.white;ctx.fillRect(154,-3,12,26);ctx.fillRect(147,4,26,12);
+    }
+    ctx.restore();
+  }
+
+  function groupStats(){
+    const gs=[];LAYERS.forEach(L=>L.groups.forEach(G=>{const c=stats(x=>x.G===G);gs.push({name:G.r,c});}));return gs;
+  }
+  const today=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;};
+
+  function drawReport(){
+    const peer=st.mode==="peer";
+    const cv=document.createElement("canvas");cv.width=W;cv.height=6000;
+    const ctx=cv.getContext("2d");
+    const all=stats(), gs=groupStats(), todo=todoList(), vg=rfSummary();
+    const pct=all.pct;
+    ctx.fillStyle=peer?C.peach:C.mint;ctx.fillRect(0,0,W,cv.height);
+    // 背景點點
+    ctx.fillStyle=peer?"#FCE2CF":"#D6EEE6";for(let i=0;i<60;i++){const x=(i*173)%W,y=(i*331)%6000;ctx.beginPath();ctx.arc(x,y,6+(i%3)*3,0,Math.PI*2);ctx.fill();}
+    let y=PAD;
+    // 標題列
+    const mood=pct>=80?2:pct>=45?1:0;
+    card(ctx,y,250,peer?C.coral:C.teal);
+    text(ctx,peer?"作品觀摩偵探卡":"簡報健檢報告",PAD+48,y+108,900,68,C.white);
+    text(ctx,peer?"找出亮點，偷學一招！":"照著處方改，作品更健康！",PAD+50,y+160,500,30,"rgba(255,255,255,.9)");
+    text(ctx,"檢核日期　"+today(),PAD+50,y+206,500,24,"rgba(255,255,255,.75)");
+    mascot(ctx,W-PAD-230,y+30,1.0,mood,peer);
+    y+=280;
+    // 基本資料
+    const subj=st.subj[st.kind]||"未選", kindName=st.kind==="course"?"課程學習成果":"多元表現";
+    const tt=st.title||"（未填作品名稱）";
+    const th=paraH(ctx,tt,W-PAD*2-96,900,40,54);
+    card(ctx,y,th+130);
+    text(ctx,peer?"觀摩的作品":"受檢作品",PAD+48,y+56,700,24,C.soft);
+    para(ctx,tt,PAD+48,y+106,W-PAD*2-96,900,40,C.ink,54);
+    let px=PAD+48; const py=y+th+72;
+    px+=pill(ctx,kindName,px,py,C.tealL,C.teal,24)+12; pill(ctx,(st.kind==="course"?"科目：":"類別：")+subj,px,py,C.sunL,"#8A5A00",24);
+    y+=th+160;
+
+    if(!peer){
+      // 健康指數
+      const status=pct>=85?["健康寶寶","可以準備上傳了！",C.leaf]:pct>=60?["小感冒","照處方調整幾個地方。",C.sun]:pct>=35?["需要調養","先把第一層補齊。",C.coral]:["要掛急診","從基本架構開始整理。",C.coral];
+      card(ctx,y,330);
+      const cx=PAD+190,cy=y+165;
+      ctx.lineWidth=34;ctx.lineCap="round";ctx.strokeStyle=C.line;ctx.beginPath();ctx.arc(cx,cy,110,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle=status[2];ctx.beginPath();ctx.arc(cx,cy,110,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.01,pct/100));ctx.stroke();ctx.lineCap="butt";
+      text(ctx,pct+"",cx,cy+20,900,72,C.ink,"center");text(ctx,"健康指數",cx,cy+58,500,22,C.soft,"center");
+      const sx=PAD+360;
+      text(ctx,"診斷結果",sx,y+80,700,26,C.soft);
+      text(ctx,status[0],sx,y+146,900,60,status[2]);
+      text(ctx,status[1],sx,y+196,500,30,C.ink);
+      let qx=sx;[["有",all.y,C.leafL,"#2E7D4F"],["部分",all.p,C.sunL,"#8A5A00"],["沒有",all.n,C.coralL,"#B3413A"]].forEach(([t,n,b,f])=>{qx+=pill(ctx,`${t} ${n}`,qx,y+232,b,f,26)+12;});
+      y+=360;
+      // 體檢項目
+      card(ctx,y,110+gs.length*92);
+      heading(ctx,"體檢項目",y+72);
+      gs.forEach((g,i)=>{
+        const yy=y+130+i*92, bw=W-PAD*2-96-260-120, bx=PAD+48+260;
+        text(ctx,g.name,PAD+48,yy+12,700,32,C.ink);
+        rr(ctx,bx,yy-14,bw,32,16);ctx.fillStyle=C.line;ctx.fill();
+        const r=g.c.t?(g.c.y+g.c.p*.5)/g.c.t:0; if(r>0){rr(ctx,bx,yy-14,Math.max(32,bw*r),32,16);ctx.fillStyle=r>=.8?C.leaf:r>=.5?C.sun:C.coral;ctx.fill();}
+        text(ctx,`${g.c.y}/${g.c.t}`,W-PAD-48,yy+12,700,30,C.soft,"right");
+      });
+      y+=140+gs.length*92;
+      // 診斷與處方
+      const list=todo.slice(0,8), iw=W-PAD*2-96-60;
+      let h=110; list.forEach(x=>{h+=paraH(ctx,`${x.k}：${x.q}`,iw,700,28,40)+paraH(ctx,"處方："+x.fix,iw,500,26,38)+30;});
+      if(!list.length) h+=80; if(todo.length>8) h+=50;
+      card(ctx,y,h);
+      heading(ctx,"診斷與處方",y+72,C.ink,C.coral);
+      let yy=y+128;
+      if(!list.length){para(ctx,all.done?"每一項都達標，太厲害了！可以準備上傳。":"還沒勾選任何項目，先回到檢核表勾一勾吧！",PAD+48,yy,iw+60,500,30,C.ink,44);}
+      list.forEach(x=>{
+        const no=st.v[x.key]==="n";
+        ctx.fillStyle=no?C.coral:C.sun;ctx.beginPath();ctx.arc(PAD+66,yy-10,14,0,Math.PI*2);ctx.fill();
+        text(ctx,no?"✕":"！",PAD+66,yy-1,900,18,C.white,"center");
+        const h1=para(ctx,`${x.k}：${x.q}`,PAD+108,yy,iw,700,28,C.ink,40);
+        const h2=para(ctx,"處方："+x.fix,PAD+108,yy+h1,iw,500,26,C.teal,38);
+        yy+=h1+h2+30;
+      });
+      if(todo.length>8) text(ctx,`還有 ${todo.length-8} 項，請看檢核表。`,PAD+108,yy,500,24,C.soft);
+      y+=h+30;
+    } else {
+      // 等級
+      const rank=pct>=85?["傳說級作品","每一項都做得很到位！"]:pct>=65?["高手級作品","有很多招式值得偷學。"]:pct>=40?["潛力股作品","有亮點，也有可以更好的地方。"]:["新手村作品","可以看看哪些地方我能做得更好。"];
+      card(ctx,y,250);
+      text(ctx,"偵探評級",PAD+48,y+62,700,26,C.soft);
+      text(ctx,rank[0],PAD+48,y+138,900,64,C.coral);
+      text(ctx,rank[1],PAD+50,y+190,500,30,C.ink);
+      const sc=Math.round(pct/20*2)/2;
+      for(let i=0;i<5;i++){const cx=W-PAD-280+i*54, f=sc>=i+1?1:sc>=i+.5?.5:0; star(ctx,cx,y+120,24,C.line); if(f===1)star(ctx,cx,y+120,24,C.sun); else if(f===.5){ctx.save();ctx.beginPath();ctx.rect(cx-26,y+90,26,60);ctx.clip();star(ctx,cx,y+120,24,C.sun);ctx.restore();}}
+      text(ctx,pct+" 分",W-PAD-172,y+190,900,34,C.ink,"center");
+      y+=280;
+      // 星等
+      card(ctx,y,110+gs.length*86);
+      heading(ctx,"四項星等",y+72,C.ink,C.coral);
+      gs.forEach((g,i)=>{
+        const yy=y+132+i*86, r=g.c.t?(g.c.y+g.c.p*.5)/g.c.t:0, n=Math.round(r*5);
+        text(ctx,g.name,PAD+48,yy+12,700,32,C.ink);
+        for(let k=0;k<5;k++) star(ctx,PAD+330+k*62,yy,24,k<n?C.sun:C.line);
+        text(ctx,`${g.c.y}/${g.c.t}`,W-PAD-48,yy+12,700,30,C.soft,"right");
+      });
+      y+=140+gs.length*86;
+      // 亮點貼紙
+      const good=ALL.filter(x=>st.v[x.key]==="y");
+      font(ctx,700,28); let rows=1,rx=PAD+48; good.forEach(x=>{const w=ctx.measureText("★ "+x.k).width+40+14;if(rx+w>W-PAD-48){rows++;rx=PAD+48;}rx+=w;});
+      const gh=good.length?rows*66+120:170;
+      card(ctx,y,gh);
+      heading(ctx,"亮點收集",y+72,C.ink,C.sun);
+      if(!good.length) text(ctx,"還沒有標成「有」的項目。",PAD+48,y+130,500,28,C.soft);
+      rx=PAD+48; let ry=y+108; const cols=[[C.sunL,"#8A5A00"],[C.leafL,"#2E7D4F"],[C.tealL,C.teal],[C.coralL,"#B3413A"]];
+      good.forEach((x,i)=>{font(ctx,700,28);const w=ctx.measureText("★ "+x.k).width+40;if(rx+w>W-PAD-48){rx=PAD+48;ry+=66;}const c=cols[i%4];pill(ctx,"★ "+x.k,rx,ry,c[0],c[1],28);rx+=w+14;});
+      y+=gh+30;
+      // 可以更好
+      const list=todo.slice(0,5), iw=W-PAD*2-96-60;
+      let h=110; list.forEach(x=>{h+=paraH(ctx,`${x.k}：${x.fix}`,iw,500,28,40)+22;}); if(!list.length) h+=70;
+      card(ctx,y,h);
+      heading(ctx,"如果是我，會再加強",y+72,C.ink,C.teal);
+      let yy=y+128; if(!list.length) para(ctx,"找不到可以挑剔的地方！",PAD+48,yy,iw,500,28,C.ink,40);
+      list.forEach(x=>{ctx.fillStyle=C.teal;ctx.beginPath();ctx.arc(PAD+66,yy-10,9,0,Math.PI*2);ctx.fill();yy+=para(ctx,`${x.k}：${x.fix}`,PAD+96,yy,iw,500,28,C.ink,40)+22;});
+      y+=h+30;
+    }
+    // 反思拆解
+    if(vg){
+      const tip=vg.tip?"下一步："+vg.tip:"四格都通過測試，反思一路串起來了！";
+      const iw=W-PAD*2-96;
+      const h=340+paraH(ctx,tip,iw,500,26,38);
+      card(ctx,y,h);
+      heading(ctx,"反思拆解",y+72,C.ink,C.coral);
+      const lv=LEVELS[vg.level-1].n.split("：");
+      text(ctx,lv[0],PAD+48,y+150,900,56,vg.level===3?C.leaf:vg.level===2?"#C98A00":C.coral);
+      text(ctx,lv[1],PAD+250,y+148,700,32,C.ink);
+      // 四格
+      const bw=(iw-3*16)/4;
+      CATS.forEach((k,i)=>{
+        const s=vg.stat[k], bx=PAD+48+i*(bw+16), by=y+184;
+        const col=s==="ok"?[C.leafL,"#2E7D4F","✔ OK"]:s==="empty"?[C.coralL,"#B3413A","✕ 缺"]:s==="weak"?[C.sunL,"#8A5A00","！要加強"]:[C.line,C.soft,"… 待測試"];
+        rr(ctx,bx,by,bw,96,20);ctx.fillStyle=col[0];ctx.fill();
+        text(ctx,k,bx+bw/2,by+42,900,30,col[1],"center");
+        text(ctx,col[2],bx+bw/2,by+80,700,22,col[1],"center");
+      });
+      para(ctx,tip,PAD+48,y+322,iw,500,26,C.ink,38);
+      if(vg.vague) text(ctx,`電腦提醒：有 ${vg.vague} 處可能空泛`,W-PAD-48,y+72,500,22,C.soft,"right");
+      y+=h+30;
+    }
+    // 筆記
+    const n1=st.n1.trim(), n2=st.n2.trim();
+    const l1=peer?"我要偷學的一招":"醫囑：最優先要改", l2=peer?"我可以用在自己作品的地方":"我打算怎麼改";
+    const nh=110+paraH(ctx,n1||"（沒寫）",W-PAD*2-96,500,30,44)+paraH(ctx,n2||"（沒寫）",W-PAD*2-96,500,30,44)+120;
+    card(ctx,y,nh,peer?C.white:C.white,peer?C.coral:C.teal);
+    let ny=y+66;
+    text(ctx,l1,PAD+48,ny,900,30,peer?C.coral:C.teal); ny+=50;
+    ny+=para(ctx,n1||"（沒寫）",PAD+48,ny,W-PAD*2-96,500,30,C.ink,44)+30;
+    text(ctx,l2,PAD+48,ny,900,30,peer?C.coral:C.teal); ny+=50;
+    para(ctx,n2||"（沒寫）",PAD+48,ny,W-PAD*2-96,500,30,C.ink,44);
+    y+=nh+40;
+    // 結尾
+    text(ctx,peer?"偷學完記得用在自己的作品上！":"改完記得回診：再用檢核表檢查一次！",W/2,y+10,700,30,C.ink,"center");
+    text(ctx,"武陵高中 資源教室｜學習歷程檢核表",W/2,y+56,500,22,C.soft,"center");
+    y+=PAD+60;
+    const out=document.createElement("canvas");out.width=W;out.height=y;
+    out.getContext("2d").drawImage(cv,0,0);
+    return out;
+  }
+
+  let lastURL="", lastName="";
+  $("make").onclick=async()=>{
+    const all=stats();
+    if(!all.done){$("msg").textContent="先在上面至少勾一題，才能產生報告。";return;}
+    $("msg").textContent="報告製作中……";
+    const sample="簡報健檢報告作品觀摩偵探卡體檢項目診斷與處方空泛詞檢查醫囑最優先要改我打算怎麼改偵探評級四項星等亮點收集如果是我會再加強受檢作品觀摩的作品健康指數結果寶寶小感冒需要調養要掛急診傳說級高手級潛力股新手村可以準備上傳了照著處方改武陵高中資源教室學習歷程檢核表科目類別課程成果多元表現具體度個空泛詞沒有部分分偷學一招找出亮點回診再用一次檢核日期還有項請看自己用在地方反思拆解第級只有感想有材料還沒串起來一路缺要加強待測試下一步電腦提醒處可能四格都通過"+LEVELS.map(l=>l.n).join("")+Object.values(STARTER).join("")+Object.values(TESTS).flat().map(t=>t.bad).join("")+ALL.map(x=>x.k+x.q+x.fix+x.G.r).join("")+st.title+st.n1+st.n2+(st.subj[st.kind]||"")+VG.map(g=>g.c).join("")+"0123456789/：%×✔✕！（）";
+    try{await Promise.race([Promise.all([400,500,700,900].map(w=>document.fonts.load(`${w} 40px "Noto Sans TC"`,sample))),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+    const cv=drawReport();
+    lastURL=cv.toDataURL("image/png");
+    lastName=(st.mode==="peer"?"作品觀摩偵探卡":"簡報健檢報告")+"_"+(st.title||"未命名").replace(/[\\/:*?"<>|\s]+/g,"").slice(0,20)+".png";
+    $("ov-img").src=lastURL; $("ov-img").alt=st.mode==="peer"?"作品觀摩偵探卡":"簡報健檢報告";
+    $("ov-h").textContent=st.mode==="peer"?"你的作品觀摩偵探卡":"你的簡報健檢報告";
+    $("ov").hidden=false; $("msg").textContent=""; $("dl").focus();
+  };
+  $("dl").onclick=()=>{const a=document.createElement("a");a.href=lastURL;a.download=lastName;document.body.append(a);a.click();a.remove();};
+  const closeOv=()=>{$("ov").hidden=true;$("make").focus();};
+  $("ov-close").onclick=closeOv;
+  $("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeOv();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeOv();});
+
+  $("copy").onclick=()=>{
+    const c=stats(), course=st.kind==="course";
+    const lines=[`【學習歷程檢核】${st.title||"（未填作品名稱）"}`,
+      `${st.mode==="peer"?"觀摩別人的作品":"我自己的作品"}｜${course?"課程學習成果":"多元表現"}｜${course?"科目":"類別"}：${st.subj[st.kind]||"（未選）"}`,
+      `有 ${c.y}／部分 ${c.p}／沒有 ${c.n}（共 ${c.t} 題）`];
+    LAYERS.forEach(L=>{const s=stats(x=>x.L===L);lines.push(`${L.name}${L.title}：有 ${s.y}/${s.t}`);});
+    const td=todoList().map(x=>`・${x.k}（${st.v[x.key]==="n"?"沒有":"部分"}）：${x.fix}`);
+    if(td.length) lines.push("要補：",...td);
+    if(st.n1) lines.push(`${$("note1-l").textContent}：${st.n1}`);
+    if(st.n2) lines.push(`${$("note2-l").textContent}：${st.n2}`);
+    const t=lines.join("\n"), box=$("copybox");
+    box.value=t;
+    const fb=()=>{box.hidden=false;box.focus();box.select();$("msg").textContent="已選取，請長按或按 Ctrl+C 複製。";};
+    try{navigator.clipboard.writeText(t).then(()=>{$("msg").textContent="已複製，可以貼給老師。";box.hidden=true;},fb);}catch(e){fb();}
+  };
+  $("reset").onclick=()=>{$("confirm").hidden=false;};
+  $("no").onclick=()=>{$("confirm").hidden=true;};
+  $("yes").onclick=()=>{st.v={};st.n1="";st.n2="";st.title="";st.vtext="";st.box={問題:"",原因:"",改變:"",未來:""};st.rt={};st.subj={course:"",multi:""};$("note1").value="";$("note2").value="";$("ttl").value="";save();$("confirm").hidden=true;$("msg").textContent="已清除。";renderAll();};
+
+  renderAll();
+})();
+</script>
